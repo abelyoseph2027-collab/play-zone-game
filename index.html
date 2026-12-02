@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Play Zone — Multi Games & Rewards Hub</title>
+<style>
+  :root {
+    --bg: #090d1a;
+    --card: #131b31;
+    --card-2: #1c2746;
+    --accent: #00f5d4;
+    --accent-2: #ff2a85;
+    --accent-3: #7b61ff;
+    --gold: #ffd166;
+    --text: #f6f8ff;
+    --muted: #9fb0d6;
+    --good: #2ee59d;
+    --bad: #ff4d6d;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(255, 42, 133, 0.22), transparent 35%),
+      radial-gradient(circle at 85% 15%, rgba(0, 245, 212, 0.20), transparent 38%),
+      radial-gradient(circle at 50% 90%, rgba(123, 97, 255, 0.22), transparent 45%),
+      var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 14px;
+  }
+  .container { max-width: 840px; margin: 0 auto; }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: rgba(19, 27, 49, 0.92);
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 14px 16px;
+    border-radius: 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+  }
+  .brand {
+    font-size: 1.25rem;
+    font-weight: 900;
+    background: linear-gradient(90deg, var(--accent), var(--gold), var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .stats-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pill {
+    background: var(--card-2);
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.88rem;
+  }
+  .pill.gold { color: var(--gold); border-color: rgba(255,209,102,0.35); }
+  .pill.lvl { color: var(--accent); border-color: rgba(0,245,212,0.35); }
+
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 9px 14px;
+    font-weight: 800;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn.cyan { background: linear-gradient(135deg, #00f5d4, #00bbf9); color: #05131a; }
+  .btn.pink { background: linear-gradient(135deg, #ff2a85, #ff758f); color: #fff; }
+  .btn.gold { background: linear-gradient(135deg, #ffd166, #f77f00); color: #1b1202; }
+  .btn.dark { background: var(--card-2); color: var(--text); border: 1px solid rgba(255,255,255,0.14); }
+
+  .panel {
+    background: rgba(19, 27, 49, 0.92);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 18px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .panel-title { font-weight: 800; margin-bottom: 10px; font-size: 0.98rem; color: var(--accent); }
+  .flex-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  input[type="text"], input[type="tel"], input[type="number"] {
+    background: #0c1222;
+    border: 1px solid rgba(255,255,255,0.18);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 11px;
+    font-size: 0.92rem;
+    outline: none;
+  }
+  input:focus { border-color: var(--accent); }
+
+  .games-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .game-card {
+    background: linear-gradient(155deg, rgba(28,39,70,0.95), rgba(16,23,43,0.95));
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 13px;
+    text-align: left;
+    color: var(--text);
+    cursor: pointer;
+    transition: transform 0.13s ease, border-color 0.13s ease;
+  }
+  .game-card:active { transform: scale(0.97); }
+  .game-card.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 18px rgba(0,245,212,0.22);
+  }
+  .g-badge { font-size: 0.72rem; font-weight: 800; color: var(--gold); }
+  .g-name { font-size: 0.98rem; font-weight: 800; margin: 3px 0; }
+  .g-sub { font-size: 0.78rem; color: var(--muted); line-height: 1.3; }
+
+  .stage {
+    background: rgba(19, 27, 49, 0.95);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 20px;
+    padding: 16px;
+    min-height: 340px;
+    margin-bottom: 14px;
+  }
+  .stage-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .msg { margin-top: 10px; font-weight: 700; min-height: 22px; color: var(--gold); }
+
+  /* Lanes & Arena */
+  .lane {
+    height: 44px;
+    border-radius: 11px;
+    background: #232f4f;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    margin-bottom: 7px;
+    font-size: 1.2rem;
+  }
+  .lane.safe { background: #143b31; border: 1px dashed rgba(46,229,157,0.4); }
+  .controls { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .arena {
+    position: relative;
+    height: 215px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #101930, #1b2849);
+    border: 1px solid rgba(255,255,255,0.12);
+    overflow: hidden;
+  }
+  .token { position: absolute; font-size: 1.85rem; cursor: pointer; transition: all 0.12s ease; }
+
+  /* Spin */
+  .spin-wrap { display: flex; flex-direction: column; align-items: center; }
+  .wheel-box { position: relative; width: 215px; height: 215px; margin: 8px 0 14px; }
+  .arrow { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); font-size: 1.5rem; z-index: 2; }
+  .wheel {
+    width: 100%; height: 100%; border-radius: 50%; border: 4px solid #fff;
+    background: conic-gradient(
+      #ff2a85 0deg 60deg,
+      #1e2947 60deg 120deg,
+      #00f5d4 120deg 180deg,
+      #1e2947 180deg 240deg,
+      #ffd166 240deg 300deg,
+      #1e2947 300deg 360deg
+    );
+    transition: transform 3s cubic-bezier(0.17, 0.89, 0.24, 1);
+    display: grid; place-items: center;
+  }
+  .wheel-hub {
+    width: 54px; height: 54px; border-radius: 50%; background: var(--bg);
+    border: 3px solid var(--gold); display: grid; place-items: center; font-weight: 900; font-size: 0.78rem;
+  }
+
+  /* Tile Grid */
+  .tile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 8px; }
+  .tile-btn {
+    height: 64px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.14);
+    background: #223052; color: #fff; font-size: 1.2rem; font-weight: 800; cursor: pointer;
+  }
+  .history-box { font-size: 0.84rem; color: var(--muted); margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">🎮 PLAY ZONE PRO</div>
+    <div class="stats-row">
+      <div class="pill gold">⭐ ነጥብ፡ <span id="ptsVal">120</span></div>
+      <div class="pill lvl">📈 ደረጃ (Level)： <span id="lvlVal">1</span></div>
+      <button class="btn dark" id="soundBtn" onclick="toggleSound()">🔊 ድምጽ፡ በርቷል</button>
+    </div>
+  </header>
+
+  <div class="games-grid" id="gamesGrid">
+    <button class="game-card active" onclick="openGame('chicken', this)">
+      <div class="g-badge">GAME 1 • LEVEL</div>
+      <div class="g-name">🐔 Chicken Road</div>
+      <div class="g-sub">መንገድ አቋርጥ፤ ደረጃ ሲጨምር ፍጥነት ይጨምራል!</div>
+    </button>
+    <button class="game-card" onclick="openGame('classic', this)">
+      <div class="g-badge">GAME 2 • LEVEL</div>
+      <div class="g-name">⚡ Classic Tap</div>
+      <div class="g-sub">የትላንትናው ጨዋታ — ኢላማውን በፍጥነት ንካ።</div>
+    </button>
+    <button class="game-card" onclick="openGame('avatar', this)">
+      <div class="g-badge">GAME 3 • LEVEL</div>
+      <div class="g-name">🦸 Avatar Dash</div>
+      <div class="g-sub">አቫታርህን አንቀሳቅሰህ ኮከቦችን ሰብስብ።</div>
+    </button>
+    <button class="game-card" onclick="openGame('spin', this)">
+      <div class="g-badge">GAME 4 • LEVEL</div>
+      <div class="g-name">🎡 Lucky Spin</div>
+      <div class="g-sub">ሽልማት ወይም «ድጋሚ ሞክር / ጣሪያ» ውጤት!</div>
+    </button>
+    <button class="game-card" onclick="openGame('reflex', this)">
+      <div class="g-badge">GAME 5 • LEVEL</div>
+      <div class="g-name">🌈 Neon Reflex</div>
+      <div class="g-sub">ብርሃኑ አረንጓዴ ሲሆን ወዲያው ንካ!</div>
+    </button>
+    <button class="game-card" onclick="openGame('number', this)">
+      <div class="g-badge">GAME 6 • LEVEL</div>
+      <div class="g-name">🔢 Number Rush</div>
+      <div class="g-sub">ትክክለኛውን ቁጥር በፍጥነት ፈልገህ ንካ።</div>
+    </button>
+    <button class="game-card" onclick="openGame('color', this)">
+      <div class="g-badge">GAME 7 • LEVEL</div>
+      <div class="g-name">🎨 Color Match</div>
+      <div class="g-sub">የጽሁፉን ቀለም በትክክል አዛምድ።</div>
+    </button>
+    <button class="game-card" onclick="openGame('safe', this)">
+      <div class="g-badge">GAME 8 • LEVEL</div>
+      <div class="g-name">💎 Safe Tile</div>
+      <div class="g-sub">አልማዝ ፈልግ፤ ቦምብ እንዳይነካህ ተጠንቀቅ!</div>
+    </button>
+  </div>
+
+  <div class="stage" id="stage"></div>
+
+  <!-- Phone & Copy + Withdraw Box -->
+  <div class="panel">
+    <div class="panel-title">📱 የራስህ ስልክ ቁጥር ማስቀመጫ & 📋 ኮፒ ማድረጊያ</div>
+    <div class="flex-row">
+      <input type="tel" id="phoneInput" placeholder="ለምሳሌ 0911223344" />
+      <button class="btn cyan" onclick="savePhone()">💾 አስቀምጥ</button>
+      <button class="btn gold" onclick="copyPhone()">📋 Copy ስልክ</button>
+      <button class="btn dark" onclick="copyShareText()">🔗 Copy ድርሻ/መረጃ</button>
+    </div>
+    <div class="msg" id="phoneMsg"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">💸 Withdraw / ሽልማት መጠየቂያ</div>
+    <div class="flex-row">
+      <input type="number" id="withdrawPts" placeholder="ነጥብ (ቢያንስ 100)" min="100" step="10" />
+      <input type="text" id="withdrawMethod" placeholder="ዘዴ (ለምሳሌ Telebirr / CBE)" />
+      <button class="btn pink" onclick="submitWithdraw()">🚀 Withdraw ጠይቅ</button>
+    </div>
+    <div class="msg" id="withdrawMsg"></div>
+    <div class="history-box" id="withdrawHistory">የተመዘገቡ ጥያቄዎች እዚህ ይታያሉ።</div>
+  </div>
+</div>
+
+<script>
+let points = 120;
+let level = 1;
+let soundOn = true;
+let loopTimer = null;
+let audioCtx = null;
+
+function playTone(freq = 520, duration = 0.11, type = 'sine') {
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch (e) {}
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById('soundBtn').textContent = soundOn ? '🔊 ድምጽ፡ በርቷል' : '🔇 ድምጽ፡ ጠፍቷል';
+  playTone(soundOn ? 660 : 260, 0.12);
+}
+
+function addPoints(delta) {
+  points = Math.max(0, points + delta);
+  level = Math.max(1, Math.floor(points / 100) + 1);
+  document.getElementById('ptsVal').textContent = points;
+  document.getElementById('lvlVal').textContent = level;
+}
+
+function clearLoop() {
+  if (loopTimer) {
+    clearInterval(loopTimer);
+    clearTimeout(loopTimer);
+    loopTimer = null;
+  }
+}
+
+function copyText(txt, statusId, okMsg) {
+  if (!txt) {
+    document.getElementById(statusId).textContent = '⚠️ ኮፒ የሚደረግ ነገር መጀመሪያ ጻፍ።';
+    return;
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => {
+      playTone(740, 0.1);
+      document.getElementById(statusId).textContent = okMsg;
+    }).catch(() => fallbackCopy(txt, statusId, okMsg));
+  } else {
+    fallbackCopy(txt, statusId, okMsg);
+  }
+}
+
+function fallbackCopy(txt, statusId, okMsg) {
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  playTone(740, 0.1);
+  document.getElementById(statusId).textContent = okMsg;
+}
+
+function savePhone() {
+  const p = document.getElementById('phoneInput').value.trim();
+  if (!p) {
+    document.getElementById('phoneMsg').textContent = '⚠️ እባክህ የስልክ ቁጥር አስገባ።';
+    return;
+  }
+  localStorage.setItem('pz_phone', p);
+  playTone(620, 0.12);
+  document.getElementById('phoneMsg').textContent = '✅ ስልክ ቁጥር ተቀምጧል፡ ' + p;
+}
+
+function copyPhone() {
+  const p = document.getElementById('phoneInput').value.trim() || localStorage.getItem('pz_phone') || '';
+  copyText(p, 'phoneMsg', '📋 ስልክ ቁጥር ኮፒ ተደርጓል፡ ' + p);
+}
+
+function copyShareText() {
+  const p = document.getElementById('phoneInput').value.trim() || localStorage.getItem('pz_phone') || 'አልተቀመጠም';
+  const info = `🎮 Play Zone Pro | ደረጃ፡ ${level} | ነጥብ፡ ${points} | ስልክ፡ ${p}`;
+  copyText(info, 'phoneMsg', '🔗 የመረጃ ጽሁፍ ኮፒ ተደርጓል!');
+}
+
+function submitWithdraw() {
+  const amt = parseInt(document.getElementById('withdrawPts').value, 10);
+  const method = (document.getElementById('withdrawMethod').value || 'Account').trim();
+  const phone = (document.getElementById('phoneInput').value || localStorage.getItem('pz_phone') || '').trim();
+  const wMsg = document.getElementById('withdrawMsg');
+
+  if (!amt || amt < 100) {
+    wMsg.textContent = '⚠️ ቢያንስ 100 ነጥብ ማስገባት አለብህ።';
+    return;
+  }
+  if (amt > points) {
+    wMsg.textContent = '⚠️ ያለህ ነጥብ በቂ አይደለም።';
+    return;
+  }
+  if (!phone) {
+    wMsg.textContent = '⚠️ እባክህ መጀመሪያ የስልክ ቁጥርህን አስቀምጥ።';
+    return;
+  }
+
+  addPoints(-amt);
+  playTone(880, 0.18, 'triangle');
+  wMsg.textContent = `🎉 Withdraw ጥያቄ ተመዝግቧል (${amt} ነጥብ -> ${phone} via ${method})!`;
+  const hBox = document.getElementById('withdrawHistory');
+  hBox.innerHTML = `<div>• ${amt} ነጥብ | ${method} | ስልክ፡ ${phone}</div>` + (hBox.innerHTML.includes('እዚህ ይታያሉ') ? '' : hBox.innerHTML);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem('pz_phone');
+  if (saved) {
+    document.getElementById('phoneInput').value = saved;
+    document.getElementById('phoneMsg').textContent = '📱 የተቀመጠ ስልክ፡ ' + saved;
+  }
+  openGame('chicken');
+});
+
+function openGame(name, el) {
+  clearLoop();
+  document.querySelectorAll('.game-card').forEach(c => c.classList.remove('active'));
+  if (el) el.classList.add('active');
+  playTone(500, 0.08);
+
+  const map = {
+    chicken: gChicken,
+    classic: gClassic,
+    avatar: gAvatar,
+    spin: gSpin,
+    reflex: gReflex,
+    number: gNumber,
+    color: gColor,
+    safe: gSafe
+  };
+  (map[name] || gChicken)();
+}
+
+/* 1. CHICKEN ROAD */
+function gChicken() {
+  let row = 3;
+  const stage = document.getElementById('stage');
+  function render() {
+    const risk = Math.min(0.75, 0.22 + level * 0.06);
+    let rows = '';
+    for (let i = 0; i <= 3; i++) {
+      const safe = i === 0 || i === 3;
+      const icon = i === 0 ? '🏁 ድል (+35)' : (i === 3 ? '🌿 መነሻ' : '🚗 🚕 🚙');
+      rows += `<div class="lane ${safe ? 'safe' : ''}"><span>${icon}</span><span>${row === i ? '🐔' : ''}</span></div>`;
+    }
+    stage.innerHTML = `
+      <div class="stage-head"><h3>🐔 Chicken Road (Level ${level})</h3><button class="btn dark" onclick="gChicken()">Reset</button></div>
+      <div>${rows}</div>
+      <div class="controls">
+        <button class="btn cyan" onclick="moveChk(-1)">⬆️ ወደ ፊት</button>
+        <button class="btn dark" onclick="moveChk(1)">⬇️ ወደ ኋላ</button>
+      </div>
+      <div class="msg" id="cMsg">አደጋ እድል፡ ${Math.round(risk * 100)}% — ዶሮዋን ወደ መድረሻ አድርስ!</div>
+    `;
+  }
+  window.moveChk = function(d) {
+    row = Math.min(3, Math.max(0, row + d));
+    const risk = Math.min(0.75, 0.22 + level * 0.06);
+    if ((row === 1 || row === 2) && Math.random() < risk) {
+      row = 3;
+      addPoints(-10);
+      playTone(190, 0.2, 'sawtooth');
+      render();
+      document.getElementById('cMsg').textContent = '💥 መኪና አጋጠመህ! ወደ መነሻ ተመልሰሃል (-10 ነጥብ)';
+      return;
+    }
+    playTone(580, 0.08);
+    render();
+    if (row === 0) {
+      addPoints(35);
+      playTone(820, 0.16);
+      document.getElementById('cMsg').textContent = '🎉 አሸንፈሃል! +35 ነጥብ';
+      row = 3;
+    }
+  };
+  render();
+}
+
+/* 2. CLASSIC TAP */
+function gClassic() {
+  const stage = document.getElementById('stage');
+  stage.innerHTML = `
+    <div class="stage-head"><h3>⚡ Classic Tap (Level ${level})</h3><span>ፍጥነት እየጨመረ ነው</span></div>
+    <div class="arena" id="cArena"></div>
+    <div class="msg" id="clMsg">ኢላማውን በፍጥነት ንካ (+15 ነጥብ)!</div>
+  `;
+  const arena = document.getElementById('cArena');
+  function place() {
+    arena.innerHTML = '';
+    const t = document.createElement('div');
+    t.className = 'token';
+    t.textContent = '🎯';
+    t.style.left = (5 + Math.random() * 78) + '%';
+    t.style.top = (8 + Math.random() * 68) + '%';
+    t.onclick = () => {
+      addPoints(15);
+      playTone(700, 0.09);
+      document.getElementById('clMsg').textContent = '⚡ ጥሩ ምት! +15 ነጥብ';
+      place();
+    };
+    arena.appendChild(t);
+  }
+  place();
+  const speed = Math.max(550, 1450 - level * 110);
+  loopTimer = setInterval(place, speed);
+}
+
+/* 3. AVATAR DASH */
+function gAvatar() {
+  let x = 25, y = 45, sx = 72, sy = 35;
+  const stage = document.getElementById('stage');
+  function draw() {
+    stage.innerHTML = `
+      <div class="stage-head"><h3>🦸 Avatar Dash (Level ${level})</h3><button class="btn dark" onclick="gAvatar()">Reset</button></div>
+      <div class="arena">
+        <div class="token" style="left:${x}%; top:${y}%;">🦸</div>
+        <div class="token" style="left:${sx}%; top:${sy}%;">⭐</div>
+      </div>
+      <div class="controls">
+        <button class="btn dark" onclick="mvAv(-14,0)">⬅️</button>
+        <button class="btn dark" onclick="mvAv(0,-16)">⬆️</button>
+        <button class="btn dark" onclick="mvAv(0,16)">⬇️</button>
+        <button class="btn dark" onclick="mvAv(14,0)">➡️</button>
+      </div>
+      <div class="msg" id="avMsg">አቫታርህን ወደ ኮከቡ (⭐) አድርስ (+20 ነጥብ)!</div>
+    `;
+  }
+  window.mvAv = function(dx, dy) {
+    x = Math.min(84, Math.max(2, x + dx));
+    y = Math.min(75, Math.max(5, y + dy));
+    playTone(540, 0.06);
+    if (Math.abs(x - sx) < 16 && Math.abs(y - sy) < 20) {
+      addPoints(20);
+      sx = 8 + Math.random() * 74;
+      sy = 10 + Math.random() * 62;
+      playTone(780, 0.12);
+      draw();
+      document.getElementById('avMsg').textContent = '⭐ ኮከብ ተሰብስቧል! +20 ነጥብ';
+    } else {
+      draw();
+    }
+  };
+  draw();
+}
+
+/* 4. LUCKY SPIN */
+function gSpin() {
+  let deg = 0, busy = false;
+  const prizes = [
+    { txt: '🎉 +50 ነጥብ ሽልማት!', pts: 50, ang: 30 },
+    { txt: '🚧 ጣሪያ ደርሰሃል — ድጋሚ ሞክር!', pts: 0, ang: 90 },
+    { txt: '⚡ +30 ነጥብ አገኘህ!', pts: 30, ang: 150 },
+    { txt: '🛑 ድጋሚ ሞክር! እድልህን ፈትን', pts: 0, ang: 210 },
+    { txt: '👑 +100 ታላቅ ሽልማት!', pts: 100, ang: 270 },
+    { txt: '🚧 ጣሪያ / ድጋሚ ሞክር!', pts: -5, ang: 330 }
+  ];
+  const stage = document.getElementById('stage');
+  stage.innerHTML = `
+    <div class="stage-head"><h3>🎡 Lucky Spin (Level ${level})</h3><span>ዋጋ፡ 10 ነጥብ</span></div>
+    <div class="spin-wrap">
+      <div class="wheel-box">
+        <div class="arrow">▼</div>
+        <div class="wheel" id="wh"><div class="wheel-hub">SPIN</div></div>
+      </div>
+      <button class="btn pink" id="spBtn" onclick="startSpin()">🎡 አሽከርክር</button>
+      <div class="msg" id="spMsg">ስፒኑን አሽከርክርና ውጤቱን ተመልከት!</div>
+    </div>
+  `;
+  window.startSpin = function() {
+    if (busy) return;
+    if (points < 10) {
+      document.getElementById('spMsg').textContent = '⚠️ ቢያንስ 10 ነጥብ ያስፈልጋል።';
+      return;
+    }
+    busy = true;
+    addPoints(-10);
+    playTone(460, 0.12);
+    document.getElementById('spBtn').disabled = true;
+    document.getElementById('spMsg').textContent = 'እየተሽከረከረ ነው...';
+    const pick = prizes[Math.floor(Math.random() * prizes.length)];
+    deg += 1080 + (360 - pick.ang);
+    document.getElementById('wh').style.transform = `rotate(${deg}deg)`;
+    loopTimer = setTimeout(() => {
+      addPoints(pick.pts);
+      playTone(pick.pts > 0 ? 820 : 250, 0.16);
+      document.getElementById('spMsg').textContent = pick.txt;
+      document.getElementById('spBtn').disabled = false;
+      busy = false;
+    }, 3050);
+  };
+}
+
+/* 5. NEON REFLEX */
+function gReflex() {
+  let ready = false, t0 = 0;
+  const stage = document.getElementById('stage');
+  stage.innerHTML = `
+    <div class="stage-head"><h3>🌈 Neon Reflex (Level ${level})</h3><button class="btn dark" onclick="gReflex()">Restart</button></div>
+    <div id="refBox" onclick="hitRef()" style="height:210px; border-radius:16px; display:grid; place-items:center; font-size:1.2rem; font-weight:800; cursor:pointer; background:#2b153b; border:2px solid rgba(255,255,255,0.14); text-align:center; padding:14px;">
+      ⏳ አረንጓዴ እስኪሆን ጠብቅ...
+    </div>
+    <div class="msg" id="refMsg">አረንጓዴ ሲሆን በፍጥነት ንካ (+30 ነጥብ)!</div>
+  `;
+  const delay = Math.max(650, 2200 - level * 150) + Math.random() * 1100;
+  loopTimer = setTimeout(() => {
+    const b = document.getElementById('refBox');
+    if (!b) return;
+    ready = true;
+    t0 = performance.now();
+    b.style.background = '#0d543a';
+    b.style.borderColor = '#2ee59d';
+    b.textContent = '🟢 አሁን ንካ! (TAP NOW!)';
+    playTone(640, 0.08);
+  }, delay);
+
+  window.hitRef = function() {
+    if (!ready) {
+      addPoints(-5);
+      playTone(220, 0.14, 'sawtooth');
+      document.getElementById('refMsg').textContent = '😅 በጣም ፈጠንክ! አረንጓዴ እስኪሆን ጠብቅ (-5 ነጥብ)';
+      return;
+    }
+    const ms = Math.round(performance.now() - t0);
+    addPoints(30);
+    playTone(860, 0.14);
+    document.getElementById('refMsg').textContent = `⚡ ድንቅ (${ms}ms)! +30 ነጥብ`;
+    clearLoop();
+    setTimeout(gReflex, 850);
+  };
+}
+
+/* 6. NUMBER RUSH */
+function gNumber() {
+  const target = Math.floor(Math.random() * (20 + level * 10)) + 1;
+  const choices = new Set([target]);
+  while (choices.size < 6) choices.add(Math.floor(Math.random() * (25 + level * 10)) + 1);
+  const arr = Array.from(choices).sort(() => Math.random() - 0.5);
+
+  const stage = document.getElementById('stage');
+  stage.innerHTML = `
+    <div class="stage-head"><h3>🔢 Number Rush (Level ${level})</h3><span>ዒላማ፡ <strong style="color:var(--gold); font-size:1.2rem;">${target}</strong></span></div>
+    <div class="tile-grid">
+      ${arr.map(n => `<button class="tile-btn" onclick="pickNum(${n}, ${target})">${n}</button>`).join('')}
+    </div>
+    <div class="msg" id="numMsg">${target} ቁጥርን ፈልገህ ንካ (+20 ነጥብ)!</div>
+  `;
+  window.pickNum = function(n, t) {
+    if (n === t) {
+      addPoints(20);
+      playTone(790, 0.12);
+      gNumber();
+    } else {
+      addPoints(-5);
+      playTone(210, 0.14, 'sawtooth');
+      document.getElementById('numMsg').textContent = `❌ ${n} አይደለም! ${t} ፈልግ (-5 ነጥብ)`;
+    }
+  };
+}
+
+/* 7. COLOR MATCH */
+function gColor() {
+  const cols = [
+    { am: 'ቀይ', hex: '#ff4d6d' },
+    { am: 'ሰማያዊ', hex: '#00bbf9' },
+    { am: 'አረንጓዴ', hex: '#2ee59d' },
+    { am: 'ቢጫ', hex: '#ffd166' }
+  ];
+  const word = cols[Math.floor(Math.random() * cols.length)];
+  const ink = cols[Math.floor(Math.random() * cols.length)];
+
+  const stage = document.getElementById('stage');
+  stage.innerHTML = `
+    <div class="stage-head"><h3>🎨 Color Match (Level ${level})</h3><span>የጽሁፉን «ቀለም» ምረጥ</span></div>
+    <div style="text-align:center; padding:18px; font-size:2.1rem; font-weight:900; color:${ink.hex};">${word.am}</div>
+    <div class="controls">
+      ${cols.map(c => `<button class="btn dark" onclick="ansCol('${c.am}', '${ink.am}')">${c.am}</button>`).join('')}
+    </div>
+    <div class="msg" id="colMsg">ጽሁፉ የተጻፈበትን ቀለም ንካ (+20 ነጥብ)!</div>
+  `;
+  window.ansCol = function(chosen, real) {
+    if (chosen === real) {
+      addPoints(20);
+      playTone(760, 0.12);
+      gColor();
+    } else {
+      addPoints(-5);
+      playTone(210, 0.14, 'sawtooth');
+      document.getElementById('colMsg').textContent = `❌ ትክክለኛው ቀለም ${real} ነው (-5 ነጥብ)`;
+    }
+  };
+}
+
+/* 8. SAFE TILE */
+function gSafe() {
+  const bomb = Math.floor(Math.random() * 6);
+  const stage = document.getElementById('stage');
+  stage.innerHTML = `
+    <div class="stage-head"><h3>💎 Safe Tile (Level ${level})</h3><span>ቦምብ አትንካ!</span></div>
+    <div class="tile-grid" style="grid-template-columns: repeat(3, 1fr);">
+      ${[0,1,2,3,4,5].map(i => `<button class="tile-btn" id="st_${i}" onclick="openTile(${i}, ${bomb})">❓</button>`).join('')}
+    </div>
+    <div class="msg" id="sfMsg">አልማዝ ፈልግ (+25 ነጥብ) — ቦምብ ቢነካህ ይቀንሳል!</div>
+  `;
+  window.openTile = function(idx, bIdx) {
+    const btn = document.getElementById('st_' + idx);
+    if (!btn || btn.disabled) return;
+    btn.disabled = true;
+    if (idx === bIdx) {
+      btn.textContent = '💣';
+      addPoints(-15);
+      playTone(180, 0.22, 'sawtooth');
+      document.getElementById('sfMsg').textContent = '💥 ቦምብ ነካህ! (-15 ነጥብ) — እንደገና እየጀመረ ነው...';
+      setTimeout(gSafe, 1000);
+    } else {
+      btn.textContent = '💎';
+      addPoints(25);
+      playTone(840, 0.12);
+      document.getElementById('sfMsg').textContent = '💎 አልማዝ አገኘህ! +25 ነጥብ';
+    }
+  };
+}
+</script>
+</body>
+</html>
